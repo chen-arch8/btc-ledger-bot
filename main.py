@@ -1,6 +1,9 @@
 import json
 import sys
 
+# Limit the fallback position to six hours on the 15-minute feed.
+FLOOR_MAX_STEPS = 24
+
 states = {asset: {'closes': [], 'active': False, 'used': False,
                   'peak': 0, 'floor_step': None}
           for asset in ('ETH', 'SOL', 'RAY')}
@@ -25,7 +28,7 @@ for line in sys.stdin:
         state['peak'] = max(state['peak'], close)
         floor_step = state['floor_step']
         if floor_step is not None:
-            exit_signal = close < opening or step - floor_step >= 24
+            exit_signal = close < opening or step - floor_step >= FLOOR_MAX_STEPS
         else:
             exit_signal = (len(closes) >= 32 and
                            sum(closes[-8:]) * 32 < sum(closes[-32:]) * 8)
